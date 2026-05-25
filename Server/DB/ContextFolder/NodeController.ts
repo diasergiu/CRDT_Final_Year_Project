@@ -14,6 +14,12 @@ export async function getNotesByUser(req: Request, res: Response) {
 
 export async function createNote(req: Request, res: Response) {
     const { title, content } = req.body;
+
+    if (!title || !content) {
+        res.status(400).json({ message: 'title and content are required' });
+        return;
+    }
+
     await notesService.createNote({ title, content });
     res.status(201).json({ message: 'Note created' });
 }

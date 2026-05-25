@@ -1,23 +1,16 @@
-import { drizzle } from 'drizzle-orm/mysql2';
-import mysql from 'mysql2/promise';
+import { drizzle } from 'drizzle-orm/libsql';
+import { createClient } from '@libsql/client';
 import * as dotenv from 'dotenv';
 import path from 'path';
 
 dotenv.config({ path: path.resolve(__dirname, 'Database.env') });
 
-const pool = mysql.createPool({
-    host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT),
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-});
-
-export const db = drizzle(pool);
+const client = createClient({ url: process.env.DB_FILE_NAME! });
+export const db = drizzle(client);
 
 async function testConnection() {
     try {
-        const result = await pool.query('SELECT 1');
+        const result = await client.execute('SELECT 1');
         console.log('DB connection successful:', result);
     } catch (error) {
         console.error('DB connection failed:', error);
