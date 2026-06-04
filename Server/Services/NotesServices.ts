@@ -25,8 +25,9 @@ export async function getAllNotesById(userId: number): Promise<SelectNote[]> {
 }
 
 
-export async function createNote(note: InsertNote): Promise<void> {
-    await db.insert(notes).values(note);
+export async function createNote(note: InsertNote): Promise<SelectNote> {
+    const result = await db.insert(notes).values(note).returning();
+    return result[0];
 }
 
 export async function deleteNote(noteId: number): Promise<void> {
